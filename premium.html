@@ -1030,7 +1030,7 @@ function load(key){
   }
   return null;
 }
-function validSession(value){return typeof value==='string'&&/^cs_(?:test_|live_)?[A-Za-z0-9]{8,240}$/.test(value);}
+function validSession(value){return typeof value==='string'&&(/^(?:cs_(?:test_|live_)?[A-Za-z0-9]{8,240}|tc_[a-f0-9]{64})$/.test(value));}
 function historyItems(){
   try{const rows=JSON.parse(load('tenmeiHistory')||'[]');return Array.isArray(rows)?rows.filter(x=>x&&validSession(x.id)).slice(0,50):[];}catch{return [];}
 }
@@ -1097,7 +1097,7 @@ function show(data){
 async function receive(){
   if(busy||!purchaseSession)return;setBusy(true);$('error').textContent='';$('retry').hidden=true;$('inputPanel').hidden=true;
   $('status').textContent='お支払いを確認し、7占術から総合鑑定を作成しています…';
-  try{for(let attempt=0;attempt<30;attempt++){const data=await post('/fortune',{sessionId:purchaseSession});if(!data.pending){show(data);return;}await new Promise(resolve=>setTimeout(resolve,3000));}throw Error('鑑定の作成が続いています。少し待ってから再表示してください');}
+  try{for(let attempt=0;attempt<30;attempt++){const data=await post('/fortune',{sessionId:purchaseSession});if(!data.pending){show(data);return;}$('status').textContent=data.paymentPending?'決済完了の通知を待っています。お支払いを繰り返さず、そのままお待ちください。':'7占術から総合鑑定を作成しています…';await new Promise(resolve=>setTimeout(resolve,3000));}throw Error('決済の確認または鑑定の作成が続いています。少し待ってから再表示してください');}
   catch(e){$('error').textContent=e.message;$('status').textContent='追加のお支払いは不要です。';$('retry').hidden=false;}
   finally{setBusy(false);}
 }
@@ -1112,7 +1112,18 @@ $('form').addEventListener('submit',async e=>{
     await requireCompatibility(data);
     const result=await post('/checkout',{...data,requestId});
     if(result.sessionId){purchaseSession=result.sessionId;store('tenmeiSession',purchaseSession);setBusy(false);await receive();return;}
-    const checkout=new URL(result.checkoutUrl);if(checkout.protocol!=='https:'||checkout.hostname!=='checkout.stripe.com')throw Error('決済先を確認できませんでした');
+    const checkout=new URL(result.checkoutUrl);
+    if(result.paymentProvider==='telecom'){
+      if(checkout.href!=='https://secure.telecomcredit.co.jp/inetcredit/secure/order.pl')throw Error('決済先を確認できませんでした');
+      const fields=result.checkoutFields;
+      if(!fields||!/^\d{5}$/.test(fields.clientip)||fields.money!=='980'||!/^[a-f0-9]{16}$/.test(fields.sendid)||!/^[a-f0-9]{32}$/.test(fields.option)||fields.non_duplication_id!=='yes')throw Error('決済情報を確認できませんでした');
+      const returnURL=new URL(fields.redirect_url);
+      if(returnURL.origin!==location.origin||returnURL.pathname!==location.pathname||!/^tc_[a-f0-9]{64}$/.test(returnURL.searchParams.get('session_id')||''))throw Error('鑑定の戻り先を確認できませんでした');
+      const form=document.createElement('form');form.method='POST';form.action=checkout.href;
+      for(const key of ['clientip','money','sendid','option','non_duplication_id','redirect_url']){const field=document.createElement('input');field.type='hidden';field.name=key;field.value=fields[key];form.append(field);}
+      document.body.append(form);form.submit();return;
+    }
+    if(checkout.protocol!=='https:'||checkout.hostname!=='checkout.stripe.com')throw Error('決済先を確認できませんでした');
     location.assign(checkout.href);
   }catch(e){if(e.status===409){requestId=null;lastPayload=null;store('tenmeiDraft',null);}$('error').textContent=e.message;$('status').textContent='';setBusy(false);}
 });
@@ -1150,4 +1161,5 @@ if(purchaseSession)receive();else if(params.has('cancelled'))$('status').textCon
  window.addEventListener('pagehide',stop);audio.addEventListener('error',()=>{started=false;button.textContent='♪ 再試行';button.setAttribute('aria-label','BGMを再試行する')});paint();
 })();
 </script></body></html>
+
 
