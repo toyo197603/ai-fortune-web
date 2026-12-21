@@ -179,7 +179,7 @@ body {
   <p style="font-size:12px;color:#ccc;">買い切り・月額料金なし</p>
 </div>
 
-</main>
+<nav aria-label="占いガイド" style="margin:32px auto;text-align:center"><h2 style="color:#f5d998;font-size:19px">テーマから占いを選ぶ</h2><a style="color:#f5d998;display:inline-block;padding:9px" href="free.html">無料占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="birthday.html">生年月日占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="love.html">恋愛占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="money.html">金運占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="compatibility.html">相性占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="fortune-2027.html">2027年の運勢</a></nav></main>
 <script>
 document.getElementById("openPremium").addEventListener("click",()=>{location.assign(new URL("./premium.html",location.href).href);});
 const API="https://ai-fortune-api.karen-nayuta-kanata.workers.dev/fortune";
@@ -352,7 +352,14 @@ overlay.style.display="none";
   <a href="privacy.html" style="color:#d6bb80;">プライバシーポリシー</a>
 </footer>
 
-</body>
+<script>
+(()=>{
+const examples={"#example-free0":[2,"異動してから得意な仕事が減りました。今の職場で役割を変えるか、転職を考えるか、私の強みから見たヒントを知りたいです。"],"#example-free1":[4,"友人の誘いを断れず、休日も疲れが残ります。関係を大切にしながら自分の時間を守るには、どう伝えるとよいですか？"],"#example-birthday0":[2,"グループで自然に引き受けている役割があります。生年月日から見た持ち味を、仕事でどう活かせそうですか？"],"#example-birthday1":[4,"初対面では相手に合わせすぎてしまいます。自分らしく話すために意識するとよいことは何ですか？"],"#example-love0":[1,"好きな人と話が弾むのに、誘うのはいつも私です。自然に次の約束を提案するには、どんな言葉が私に合いますか？"],"#example-love1":[1,"別れてしばらく経ち、楽しかった頃を思い出します。寂しさと復縁したい気持ちを見分けるために、何を振り返ればよいですか？"],"#example-money0":[3,"忙しい日の夜に買い物が増えます。自分へのご褒美も楽しみながら、後悔を減らす習慣を知りたいです。"],"#example-money1":[3,"楽しみにしていた旅行でも出費が気になります。私が心から満足できるお金の使い方を考えるヒントが欲しいです。"],"#example-compatibility0":[1,"私は毎日話したいのですが、相手は週末にまとめて話したいようです。二人が安心できるペースをどう相談すればよいですか？"],"#example-compatibility1":[1,"私はすぐ仲直りしたくて、相手は一人で考える時間が必要です。次に話すタイミングをどう決めるとよいですか？"],"#example-fortune-20270":[1,"2027年は新しい出会いを大切にしたいです。自然体でいられる相手と出会うために、上半期と下半期でどんな行動を意識するとよいですか？"],"#example-fortune-20271":[2,"2027年は新しい仕事に挑戦したいです。自分で試すことと人に相談することを、前半と後半でどう分けるとよいですか？"]};
+const item=examples[location.hash],q=document.getElementById('question'),c=document.getElementById('category');
+if(item && !q.value && !c.value){c.selectedIndex=item[0];q.value=item[1];document.getElementById('form').scrollIntoView()}
+})();
+</script></body>
 </html>
+
 
 
