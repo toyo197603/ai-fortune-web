@@ -143,6 +143,7 @@ body {
 }
 </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"天命の導き","url":"https://tenmeino-michibiki.net/","inLanguage":"ja-JP"}</script>
+<script src="./reading-ui.js"></script>
 </head>
 <body>
 <main>
@@ -222,7 +223,7 @@ if (premiumMessage) {
 }
 const fortuneText = String(data.fortune || "鑑定結果を取得できませんでした。");
 result.replaceChildren();
-const spacedFortune = fortuneText.replace(/【さらに深く知りたいあなたへ】[ \t]*\n?/g, "").replace(/\n[ \t]*(?=(?:[1-3][.．]|[①②③])\s)/g, "\n\n");
+const spacedFortune = readingLayout(fortuneText.replace(/【さらに深く知りたいあなたへ】/g, ""));
 spacedFortune.split(/(\*\*[\s\S]+?\*\*)/g).forEach(part => {
   if (part.startsWith("**") && part.endsWith("**")) {
     const strong = document.createElement("strong");
@@ -312,24 +313,14 @@ if(i<2)renderDays();
 });
 document.querySelectorAll('#birthday,#birth,#partnerBirth').forEach(field=>{
 const lo=Number(field.min?.slice(0,4))||1900,hi=Number(field.max?.slice(0,4))||new Date().getFullYear();
-field.type="text";field.inputMode="numeric";field.placeholder="例 19760314（西暦8桁）";
+field.type="text";field.inputMode="numeric";
 field.style.fontSize="16px";
 const btn=document.createElement("button"),err=document.createElement("small");
 btn.type="button";btn.textContent="年月日を選ぶ";
 btn.style.cssText="width:100%;margin:6px 0 10px;padding:10px;background:#241d38;color:#f5d998;border:1px solid #ad9059;border-radius:10px;font-size:16px;min-height:44px";
 err.style.cssText="display:block;color:#ffbdbd";err.setAttribute("aria-live","polite");
 field.after(err,btn);
-function format(){
-const raw=field.value.normalize("NFKC").trim(),n=raw.replace(/[-.\/\s年月日]/g,"");
-const y=+n.slice(0,4),m=+n.slice(4,6),d=+n.slice(6);
-const ok=/^\d{8}$/.test(n)&&y>=lo&&y<=hi&&m>=1&&m<=12&&d>0&&d<=daysInMonth(y,m);
-if(ok)field.value=n.slice(0,4)+"-"+n.slice(4,6)+"-"+n.slice(6);
-else if(/^\d{0,7}$/.test(n))field.value=n;
-const msg=field.value&&!ok?"正しい生年月日を西暦8桁で入力してください（"+lo+"〜"+hi+"年）":"";
-field.setCustomValidity(msg);err.textContent=field===document.activeElement&&n.length<8?"":msg;
-}
-field.addEventListener("input",e=>{if(!e.isComposing)format()});
-field.addEventListener("blur",format);
+setupBirthday(field,lo,hi,err);
 field.addEventListener("focus",()=>{if(field.value)field.select()});
 btn.onclick=()=>{
 input=field;selected=[1985,1,1];
@@ -369,6 +360,7 @@ if(item && !q.value && !c.value){c.selectedIndex=item[0];q.value=item[1];documen
 })();
 </script></body>
 </html>
+
 
 
 

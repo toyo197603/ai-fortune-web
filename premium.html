@@ -98,7 +98,13 @@ summary{cursor:pointer;color:#e7ca92;line-height:1.7}
 .bgm-toggle{position:fixed;z-index:20;top:calc(16px + env(safe-area-inset-top,0px));right:18px;padding:9px 13px;border:1px solid #d6b776a6;border-radius:24px;background:#0b1228ed;color:#f4dca5;font-size:12px;letter-spacing:.04em;box-shadow:0 3px 15px #0005;min-height:40px}
 .bgm-toggle:focus-visible{outline:3px solid #f5d998;outline-offset:3px}
 </style>
-</head><body><button type="button" id="bgmToggle" class="bgm-toggle" aria-pressed="true" aria-label="BGMを停止する">♪ ON · 待機</button><audio data-composition="Hikari no Minamo / original cathedral organ arrangement / 2026-11-01" id="celestialBgm" loop preload="none" aria-hidden="true" src="./tenmei-bgm.mp3"></audio><main class="wrap">
+<script src="./reading-ui.js"></script>
+<style>
+#tarotResult{text-align:center;color:#f7d99c;letter-spacing:.12em}
+.arcana{display:block;width:min(54vw,210px);aspect-ratio:2/3;margin:20px auto 14px;background:#17142d url("./deck.webp") no-repeat;background-size:400% 400%;border-radius:10px;box-shadow:0 0 0 2px #eac783,0 0 0 6px #241b35,0 0 0 7px #aa8850,0 8px 32px #d7ad5440}
+@media(prefers-reduced-motion:no-preference){.arcana{animation:revealCard .48s ease-out}}
+@keyframes revealCard{from{opacity:.25;scale:.1 1}to{opacity:1;scale:1}}
+</style></head><body><button type="button" id="bgmToggle" class="bgm-toggle" aria-pressed="true" aria-label="BGMを停止する">♪ ON · 待機</button><audio data-composition="Hikari no Minamo / original cathedral organ arrangement / 2026-11-01" id="celestialBgm" loop preload="none" aria-hidden="true" src="./tenmei-bgm.mp3"></audio><main class="wrap">
 <header class="top"><div class="eyebrow">PREMIUM READING</div><h1>天命の導き</h1><p class="lead">七つの占術を照らし合わせ、あなたのための総合鑑定を</p><p class="hero-caption">七つの叡智が、運命を照らす</p></header>
 <div style="text-align:right;margin:12px 0"><a href="#recoveryPanel" style="color:#f5d998">購入済みの鑑定を開く ↓</a></div>
 <section class="panel" id="inputPanel"><h2>あなたのことを教えてください</h2>
@@ -950,6 +956,14 @@ function shichuCompareSolarLongitude(date) {
 const ENGINE={calculateLifePath,calculateMaya,calculateZodiac,calculateNineStar,calculateYearPillar,calculateMonthPillar,calculateDayPillar,calculateHourPillar};
 // Shared contract: the browser previews the same results the server calculates.
 const SYSTEMS = ['数秘術','マヤ暦','西洋占星術','四柱推命','九星気学','十二支・干支','タロット'];
+function showCard({index,reversed}){
+ const art=document.createElement("span");
+ art.className="arcana";
+ art.style.backgroundPosition=(index%4*100/3)+"% "+(Math.floor(index/4)*100/3)+"%";
+ art.style.transform=reversed?"rotate(180deg)":"none";
+ art.setAttribute("aria-hidden","true");
+ $('tarotResult').replaceChildren(art,TAROT[index]+" · "+(reversed?"逆位置":"正位置"));
+}
 const TAROT = ['魔術師','女教皇','女帝','皇帝','恋人','戦車','力','隠者','運命の輪','正義','吊るされた男','死神','節制','星','太陽','世界'];
 function validatePeople(data) {
   const cleanName=(value,label,required=false)=>{
@@ -1092,7 +1106,7 @@ function show(data){
   if(!data.preview&&purchaseSession)rememberSession(purchaseSession);
   $('copyRecovery').hidden=!!data.preview;
   $('readingTitle').textContent=data.readings.some(row=>row.partner)?'ふたりの相性鑑定':'あなたへの総合鑑定';
-  fortuneText=data.fortune;$('fortune').textContent=fortuneText;$('cards').replaceChildren();
+  fortuneText=readingLayout(data.fortune);$('fortune').textContent=fortuneText;$('cards').replaceChildren();
   for(const row of data.readings){const article=document.createElement('article');article.className='reading';for(const [tag,text] of [['h3',row.system],['p',(row.partner?'あなた：':'')+row.result],...(row.partner?[['p','お相手：'+row.partner.result],...(row.partner.limitations||[]).map(x=>['p','お相手：'+x])]:[]),...(row.limitations||[]).map(x=>['p',x])]){const el=document.createElement(tag);el.textContent=text;article.append(el);}$('cards').append(article);}
   $('result').hidden=false;$('inputPanel').hidden=true;$('previewPanel').hidden=true;$('retry').hidden=true;
   $('status').textContent=data.preview?'開発用の総合鑑定が完成しました。':'鑑定が完成しました。';$('error').textContent='';
@@ -1106,7 +1120,7 @@ async function receive(){
   finally{setBusy(false);}
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-theme]');if(!b||busy)return;theme=b.dataset.theme;card=null;$('tarotResult').textContent='';document.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});});
-$('draw').addEventListener('click',()=>{if(busy)return;const a=new Uint32Array(2);crypto.getRandomValues(a);card={index:a[0]%TAROT.length,reversed:!!(a[1]%2)};$('tarotResult').textContent=`${TAROT[card.index]} · ${card.reversed?'逆位置':'正位置'}`;});
+$('draw').addEventListener('click',()=>{if(busy)return;const a=new Uint32Array(2);crypto.getRandomValues(a);card={index:a[0]%TAROT.length,reversed:!!(a[1]%2)};showCard(card);});
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;$('error').textContent='';
   try{
@@ -1143,7 +1157,7 @@ $('newReading').addEventListener('click',()=>{store('tenmeiSession',null);store(
 const params=new URLSearchParams(location.search);
 $('previewPanel').hidden=params.get('preview')!=='1';
 try{const draft=JSON.parse(load('tenmeiDraft'));if(draft?.data){const data=validateInput(draft.data);$('yourName').value=data.name||'';$('compatEnabled').checked=!!data.partner;syncPartner();if(data.partner){$('partnerName').value=data.partner.name;$('partnerBirth').value=data.partner.birthday;$('partnerTime').value=data.partner.birthtime;$('partnerRelation').value=data.partner.relationship;}
-$('birth').value=data.birthday;$('birthtime').value=data.birthtime;$('question').value=data.question===generalReading(data.theme,!!data.partner)?'':data.question;theme=data.theme;card=data.tarot;requestId=draft.requestId;lastPayload=JSON.stringify(data);$('tarotResult').textContent=TAROT[card.index]+' · '+(card.reversed?'逆位置':'正位置');document.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x.dataset.theme===theme);x.setAttribute('aria-pressed',String(x.dataset.theme===theme));});}}catch{}
+$('birth').value=data.birthday;$('birthtime').value=data.birthtime;$('question').value=data.question===generalReading(data.theme,!!data.partner)?'':data.question;theme=data.theme;card=data.tarot;requestId=draft.requestId;lastPayload=JSON.stringify(data);showCard(card);document.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x.dataset.theme===theme);x.setAttribute('aria-pressed',String(x.dataset.theme===theme));});}}catch{}
 const hashParams=new URLSearchParams(location.hash.slice(1));
 const returned=hashParams.get('reading')||params.get('session_id');
 if(validSession(returned)){purchaseSession=returned;store('tenmeiSession',returned);const clean=new URL(location.href);clean.searchParams.delete('session_id');if(hashParams.has('reading'))clean.hash='';history.replaceState(null,'',clean);}
@@ -1235,24 +1249,14 @@ if(i<2)renderDays();
 });
 document.querySelectorAll('#birthday,#birth,#partnerBirth').forEach(field=>{
 const lo=Number(field.min?.slice(0,4))||1900,hi=Number(field.max?.slice(0,4))||new Date().getFullYear();
-field.type="text";field.inputMode="numeric";field.placeholder="例 19760314（西暦8桁）";
+field.type="text";field.inputMode="numeric";
 field.style.fontSize="16px";
 const btn=document.createElement("button"),err=document.createElement("small");
 btn.type="button";btn.textContent="年月日を選ぶ";
 btn.style.cssText="width:100%;margin:6px 0 10px;padding:10px;background:#241d38;color:#f5d998;border:1px solid #ad9059;border-radius:10px;font-size:16px;min-height:44px";
 err.style.cssText="display:block;color:#ffbdbd";err.setAttribute("aria-live","polite");
 field.after(err,btn);
-function format(){
-const raw=field.value.normalize("NFKC").trim(),n=raw.replace(/[-.\/\s年月日]/g,"");
-const y=+n.slice(0,4),m=+n.slice(4,6),d=+n.slice(6);
-const ok=/^\d{8}$/.test(n)&&y>=lo&&y<=hi&&m>=1&&m<=12&&d>0&&d<=daysInMonth(y,m);
-if(ok)field.value=n.slice(0,4)+"-"+n.slice(4,6)+"-"+n.slice(6);
-else if(/^\d{0,7}$/.test(n))field.value=n;
-const msg=field.value&&!ok?"正しい生年月日を西暦8桁で入力してください（"+lo+"〜"+hi+"年）":"";
-field.setCustomValidity(msg);err.textContent=field===document.activeElement&&n.length<8?"":msg;
-}
-field.addEventListener("input",e=>{if(!e.isComposing)format()});
-field.addEventListener("blur",format);
+setupBirthday(field,lo,hi,err);
 field.addEventListener("focus",()=>{if(field.value)field.select()});
 btn.onclick=()=>{
 input=field;selected=[1985,1,1];
@@ -1275,6 +1279,7 @@ overlay.style.display="none";
 });
 })();
 </script></body></html>
+
 
 
 
