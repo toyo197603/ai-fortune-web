@@ -100,7 +100,7 @@ summary{cursor:pointer;color:#e7ca92;line-height:1.7}
 </style>
 </head><body><button type="button" id="bgmToggle" class="bgm-toggle" aria-pressed="true" aria-label="BGMを停止する">♪ ON · 待機</button><audio data-composition="Hikari no Minamo / original cathedral organ arrangement / 2026-11-01" id="celestialBgm" loop preload="none" aria-hidden="true" src="./tenmei-bgm.mp3"></audio><main class="wrap">
 <header class="top"><div class="eyebrow">PREMIUM READING</div><h1>天命の導き</h1><p class="lead">七つの占術を照らし合わせ、あなたのための総合鑑定を</p><p class="hero-caption">七つの叡智が、運命を照らす</p></header>
-<section class="panel" id="recoveryPanel"><h2>購入済みの鑑定</h2><p class="note">このブラウザで購入した鑑定を再表示できます。別の端末では、保存した再表示リンクを使用してください。</p><div id="purchaseHistory" class="actions"></div><label for="recoveryLink">保存した再表示リンク</label><input id="recoveryLink" type="text" autocomplete="off" placeholder="再表示リンクを貼り付け"><button type="button" class="secondary" id="restoreReading">購入済み鑑定を開く</button></section>
+<div style="text-align:right;margin:12px 0"><a href="#recoveryPanel" style="color:#f5d998">購入済みの鑑定を開く ↓</a></div>
 <section class="panel" id="inputPanel"><h2>あなたのことを教えてください</h2>
 <form id="form">
 <label for="yourName">あなたのお名前（ニックネーム可）</label><input id="yourName" type="text" maxlength="80" autocomplete="off">
@@ -108,15 +108,15 @@ summary{cursor:pointer;color:#e7ca92;line-height:1.7}
 <label for="birthtime">出生時刻（不明なら空欄）</label><input id="birthtime" type="time">
 <p class="note">出生日時は日本標準時として扱います。時刻不明の場合、算出できない項目を補わず鑑定します。</p>
 <label>相談したいテーマ</label><div class="tabs" id="tabs"><button type="button" class="on" data-theme="恋愛" aria-pressed="true">恋愛</button><button type="button" data-theme="仕事" aria-pressed="false">仕事</button><button type="button" data-theme="人生" aria-pressed="false">人生</button><button type="button" data-theme="財運" aria-pressed="false">金運</button></div>
-<div class="compat-option"><label for="compatEnabled"><input id="compatEnabled" type="checkbox" style="width:auto;min-height:0;margin-right:8px">お相手との相性も鑑定する</label><p class="note">選ぶと、今回の特別鑑定で二人の相性を読み解きます。</p></div>
+<div class="compat-option"><label for="compatEnabled" style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer"><input id="compatEnabled" type="checkbox" style="width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;accent-color:#dcb46b">お相手との相性も鑑定する</label><p class="note">選ぶと、今回の特別鑑定で二人の相性を読み解きます。</p></div>
 <fieldset id="partnerFields" hidden disabled style="border:1px solid #9c865a;border-radius:12px;padding:0 15px 15px;margin-top:18px"><legend>お相手について</legend>
 <label for="partnerName">お相手のお名前（ニックネーム可）</label><input id="partnerName" type="text" maxlength="80" required autocomplete="off">
 <label for="partnerBirth">お相手の生年月日</label><input id="partnerBirth" type="date" min="1920-01-01" max="2030-12-31" required>
 <label for="partnerTime">お相手の出生時刻（不明なら空欄）</label><input id="partnerTime" type="time">
 <label for="partnerRelation">お相手との関係</label><select id="partnerRelation" style="width:100%;padding:13px;background:#191d38;color:#fff5dc;border:1px solid #9c865a;border-radius:10px;font-size:16px"><option>恋人・夫婦</option><option>片思い・気になる人</option><option>友人・家族</option><option>仕事の相手</option><option>その他</option></select>
 <p class="note">二人の生年月日の計算結果から相性を読み解きます。名前は呼びかけに使用し、姓名判断は行いません。出生時刻は不明のままでも鑑定できます。</p></fieldset>
-<label for="question">今、相談したいこと</label><textarea id="question" minlength="5" maxlength="1500" required placeholder="今の状況や、迷っている選択を教えてください"></textarea>
-<label>タロット</label><button type="button" id="draw" class="tarot">今のテーマを思い浮かべてカードを引く</button><p id="tarotResult" aria-live="polite"></p>
+<label for="question">今、相談したいこと（任意）</label><p class="note" id="qHint">空欄でも、選んだテーマの総合運を鑑定できます。具体的なご相談は5〜1,500文字でお書きください。</p><textarea id="question" aria-describedby="qHint" maxlength="1500" placeholder="例　今の職場で経験を積むか、転職するか迷っています"></textarea>
+<label for="draw">タロット（必須）</label><button type="button" id="draw" class="tarot">今のテーマを思い浮かべてカードを引く</button><p id="tarotResult" aria-live="polite"></p>
 <p class="note">数秘術・マヤ暦・西洋占星術・四柱推命・九星気学・十二支／干支・タロットの結果をもとに、AIが鑑定文を作成します。西洋占星術は簡易太陽星座です。</p>
 <button type="submit" id="purchase" class="primary"><span class="purchase-title">特別鑑定を購入する</span><span class="purchase-price"><span class="price-amount">980円</span><span class="price-tax">（税込）</span></span></button>
 <p class="note">お支払いは1回のみ。完了後、この画面で鑑定文を受け取れます。鑑定の生成に失敗した場合は、追加のお支払いなく再試行できます。占術は自己理解と選択のヒントを得るためのもので、未来や成果を保証するものではありません。</p>
@@ -127,7 +127,7 @@ summary{cursor:pointer;color:#e7ca92;line-height:1.7}
 <section id="result" hidden><article class="panel"><div class="eyebrow">YOUR READING</div><h2 id="readingTitle">あなたへの総合鑑定</h2><div id="fortune" class="fortune"></div></article>
 <details class="panel"><summary>鑑定に用いた7占術の結果</summary><div id="cards"></div></details>
 <div class="actions"><button type="button" class="secondary" id="copyRecovery">再表示リンクをコピー</button><button type="button" class="secondary" id="save">鑑定文を保存する</button><button type="button" class="secondary" id="newReading">別の相談を鑑定する</button></div>
-<p class="note">購入履歴はこのブラウザに保存されます。ブラウザのデータ削除に備えて、鑑定文と再表示リンクを保存してください。リンクを知る人は鑑定を閲覧できるため、大切に保管してください。</p></section>
+<p class="note">購入履歴はこのブラウザに保存されます。ブラウザのデータ削除に備えて、鑑定文と再表示リンクを保存してください。リンクを知る人は鑑定を閲覧できるため、大切に保管してください。</p></section><section class="panel" id="recoveryPanel"><h2>購入済みの鑑定</h2><p class="note">このブラウザで購入した鑑定を再表示できます。別の端末では、保存した再表示リンクを使用してください。</p><div id="purchaseHistory" class="actions"></div><label for="recoveryLink">保存した再表示リンク</label><input id="recoveryLink" type="text" autocomplete="off" placeholder="再表示リンクを貼り付け"><button type="button" class="secondary" id="restoreReading">購入済み鑑定を開く</button></section>
 <footer class="footer" style="line-height:2.5;padding:24px 8px">
   <div>天命の導き · 特別鑑定</div>
   <nav aria-label="法的情報とお問い合わせ" style="margin-top:12px">
@@ -1061,7 +1061,11 @@ function sessionFromLink(value){
   if(!validSession(id))throw Error('再表示リンクを確認してください');return id;
 }
 function setBusy(value){busy=value;document.querySelectorAll('#form input,#form textarea,#form select,#form button,#previewPanel input,#previewPanel button,#retry,#newReading,#restoreReading,#copyRecovery,#purchaseHistory button').forEach(el=>el.disabled=value);}
-function input(){return validateInput({name:$('yourName').value,...($('compatEnabled').checked?{partner:{name:$('partnerName').value,birthday:$('partnerBirth').value,birthtime:$('partnerTime').value,relationship:$('partnerRelation').value}}:{}),birthday:$('birth').value,birthtime:$('birthtime').value,theme,question:$('question').value,tarot:card});}
+function generalReading(t,pair){
+ const topic={'恋愛':'恋愛の傾向とご縁の育て方','仕事':'強みを生かせる働き方と仕事の転機','人生':'自分らしい選択と人間関係','財運':'金運の流れとお金との付き合い方'}[t];
+ return topic+'について、今後半年の流れ、転機や注意したい時期、今日からできる具体的な行動を教えてください。'+(pair?'二人の相性と、お互いを理解するためのヒントもお願いします。':'');
+}
+function input(){return validateInput({name:$('yourName').value,...($('compatEnabled').checked?{partner:{name:$('partnerName').value,birthday:$('partnerBirth').value,birthtime:$('partnerTime').value,relationship:$('partnerRelation').value}}:{}),birthday:$('birth').value,birthtime:$('birthtime').value,theme,question:$('question').value.trim()||generalReading(theme,$('compatEnabled').checked),tarot:card});}
 async function post(path,payload,token){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),85000);
   try{
@@ -1139,7 +1143,7 @@ $('newReading').addEventListener('click',()=>{store('tenmeiSession',null);store(
 const params=new URLSearchParams(location.search);
 $('previewPanel').hidden=params.get('preview')!=='1';
 try{const draft=JSON.parse(load('tenmeiDraft'));if(draft?.data){const data=validateInput(draft.data);$('yourName').value=data.name||'';$('compatEnabled').checked=!!data.partner;syncPartner();if(data.partner){$('partnerName').value=data.partner.name;$('partnerBirth').value=data.partner.birthday;$('partnerTime').value=data.partner.birthtime;$('partnerRelation').value=data.partner.relationship;}
-$('birth').value=data.birthday;$('birthtime').value=data.birthtime;$('question').value=data.question;theme=data.theme;card=data.tarot;requestId=draft.requestId;lastPayload=JSON.stringify(data);$('tarotResult').textContent=TAROT[card.index]+' · '+(card.reversed?'逆位置':'正位置');document.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x.dataset.theme===theme);x.setAttribute('aria-pressed',String(x.dataset.theme===theme));});}}catch{}
+$('birth').value=data.birthday;$('birthtime').value=data.birthtime;$('question').value=data.question===generalReading(data.theme,!!data.partner)?'':data.question;theme=data.theme;card=data.tarot;requestId=draft.requestId;lastPayload=JSON.stringify(data);$('tarotResult').textContent=TAROT[card.index]+' · '+(card.reversed?'逆位置':'正位置');document.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x.dataset.theme===theme);x.setAttribute('aria-pressed',String(x.dataset.theme===theme));});}}catch{}
 const hashParams=new URLSearchParams(location.hash.slice(1));
 const returned=hashParams.get('reading')||params.get('session_id');
 if(validSession(returned)){purchaseSession=returned;store('tenmeiSession',returned);const clean=new URL(location.href);clean.searchParams.delete('session_id');if(hashParams.has('reading'))clean.hash='';history.replaceState(null,'',clean);}
@@ -1271,6 +1275,7 @@ overlay.style.display="none";
 });
 })();
 </script></body></html>
+
 
 
 
