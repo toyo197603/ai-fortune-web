@@ -104,6 +104,15 @@ summary{cursor:pointer;color:#e7ca92;line-height:1.7}
 .arcana{display:block;width:min(54vw,210px);aspect-ratio:2/3;margin:20px auto 14px;background:#17142d url("./deck.webp") no-repeat;background-size:400% 400%;border-radius:10px;box-shadow:0 0 0 2px #eac783,0 0 0 6px #241b35,0 0 0 7px #aa8850,0 8px 32px #d7ad5440}
 @media(prefers-reduced-motion:no-preference){.arcana{animation:revealCard .48s ease-out}}
 @keyframes revealCard{from{opacity:.25;scale:.1 1}to{opacity:1;scale:1}}
+
+label[for="draw"]{font-size:20px;font-weight:700}
+.tarot-guide{color:#e7d9bf;text-align:center;font-size:16px;margin:10px 0}
+#draw{background:linear-gradient(125deg,#c49a50,#ffe6ad 48%,#d5ad62);color:#302013;border:2px solid #ffe7af;border-radius:10px;padding:20px 8px;min-height:110px;box-shadow:0 0 20px #e8c47755,inset 0 0 0 3px #fff0c344;cursor:pointer}
+#draw .tarot-title{display:block;font-size:clamp(24px,6vw,28px);font-weight:750;line-height:1.5}
+#draw .tarot-hint{display:block;font-size:16px;font-weight:600;margin-top:5px;color:#50381e}
+#draw:hover{filter:brightness(1.08)}
+#draw:focus-visible{outline:3px solid #fff2c9;outline-offset:4px}
+#draw:disabled{opacity:.6;cursor:not-allowed}
 </style></head><body><button type="button" id="bgmToggle" class="bgm-toggle" aria-pressed="true" aria-label="BGMを停止する">♪ ON · 待機</button><audio data-composition="Hikari no Minamo / original cathedral organ arrangement / 2026-11-01" id="celestialBgm" loop preload="none" aria-hidden="true" src="./tenmei-bgm.mp3"></audio><main class="wrap">
 <header class="top"><div class="eyebrow">PREMIUM READING</div><h1>天命の導き</h1><p class="lead">七つの占術を照らし合わせ、あなたのための総合鑑定を</p><p class="hero-caption">七つの叡智が、運命を照らす</p></header>
 <div style="text-align:right;margin:12px 0"><a href="#recoveryPanel" style="color:#f5d998">購入済みの鑑定を開く ↓</a></div>
@@ -122,7 +131,7 @@ summary{cursor:pointer;color:#e7ca92;line-height:1.7}
 <label for="partnerRelation">お相手との関係</label><select id="partnerRelation" style="width:100%;padding:13px;background:#191d38;color:#fff5dc;border:1px solid #9c865a;border-radius:10px;font-size:16px"><option>恋人・夫婦</option><option>片思い・気になる人</option><option>友人・家族</option><option>仕事の相手</option><option>その他</option></select>
 <p class="note">二人の生年月日の計算結果から相性を読み解きます。名前は呼びかけに使用し、姓名判断は行いません。出生時刻は不明のままでも鑑定できます。</p></fieldset>
 <label for="question">今、相談したいこと（任意）</label><p class="note" id="qHint">空欄でも、選んだテーマの総合運を鑑定できます。具体的なご相談は5〜1,500文字でお書きください。</p><textarea id="question" aria-describedby="qHint" maxlength="1500" placeholder="例　今の職場で経験を積むか、転職するか迷っています"></textarea>
-<label for="draw">タロット（必須）</label><button type="button" id="draw" class="tarot">今のテーマを思い浮かべてカードを引く</button><p id="tarotResult" aria-live="polite"></p>
+<label for="draw">タロット（必須）</label><p class="tarot-guide">今のテーマを心に思い浮かべてください</p><button type="button" id="draw" class="tarot"><span class="tarot-title">タロットカードを引く</span><span class="tarot-hint">ここをタップしてカードをめくる</span></button><p id="tarotResult" aria-live="polite"></p>
 <p class="note">数秘術・マヤ暦・西洋占星術・四柱推命・九星気学・十二支／干支・タロットの結果をもとに、AIが鑑定文を作成します。西洋占星術は簡易太陽星座です。</p>
 <button type="submit" id="purchase" class="primary"><span class="purchase-title">特別鑑定を購入する</span><span class="purchase-price"><span class="price-amount">980円</span><span class="price-tax">（税込）</span></span></button>
 <p class="note">お支払いは1回のみ。完了後、この画面で鑑定文を受け取れます。鑑定の生成に失敗した場合は、追加のお支払いなく再試行できます。占術は自己理解と選択のヒントを得るためのもので、未来や成果を保証するものではありません。</p>
