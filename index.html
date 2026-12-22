@@ -66,13 +66,13 @@ input,textarea {
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>天命の導き｜生年月日で恋愛運・仕事運・金運を占う無料AI鑑定</title>
-<meta name="description" content="気になる人とのこれからや、転職のタイミング、お金の悩みを相談してみませんか。天命の導きでは、名前と生年月日、相談内容をもとにAIが無料で鑑定します。結婚や独立、人間関係の悩みも相談できます。">
+<meta name="description" content="気になる人とのこれからや、転職のタイミング、お金の悩みを相談してみませんか。天命の導きでは、名前と生年月日、選んだジャンルをもとにAIが無料で鑑定します。結婚や独立、人間関係の悩みも相談できます。">
 <link rel="canonical" href="https://toyo197603.github.io/ai-fortune-web/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="天命の導き">
 <meta property="og:title" content="天命の導き｜生年月日で恋愛運・仕事運・金運を占う無料AI鑑定">
-<meta property="og:description" content="気になる人とのこれからや、転職のタイミング、お金の悩みを相談してみませんか。天命の導きでは、名前と生年月日、相談内容をもとにAIが無料で鑑定します。結婚や独立、人間関係の悩みも相談できます。">
+<meta property="og:description" content="気になる人とのこれからや、転職のタイミング、お金の悩みを相談してみませんか。天命の導きでは、名前と生年月日、選んだジャンルをもとにAIが無料で鑑定します。結婚や独立、人間関係の悩みも相談できます。">
 <meta property="og:url" content="https://toyo197603.github.io/ai-fortune-web/">
 <style>
 body{margin:0;background:#101025;color:white;font-family:sans-serif;padding:24px}
@@ -161,7 +161,9 @@ body {
 <option value="金運・お金">金運・お金</option>
 <option value="人生・人間関係">人生・人間関係</option>
 </select>
-<label>相談したいこと<textarea id="question" required></textarea></label>
+<label for="question">相談したいこと（任意）
+<span id="questionHint" style="display:block;font-size:14px;line-height:1.7;color:#eeddbf;margin-top:6px">空欄でも、選んだジャンルの総合運を鑑定できます。<br>具体的に書くと、お悩みに沿ってより深く鑑定できます。</span>
+<textarea id="question" aria-describedby="questionHint"></textarea></label>
 <button id="submit">運命を鑑定する</button>
 </form>
 <div id="result" aria-live="polite"></div>
@@ -190,20 +192,27 @@ const result=document.getElementById("result");
 btn.disabled=true;
 result.textContent="鑑定中です...";
 try{
+const category = document.getElementById("category").value;
+const generalQuestions = {
+  "恋愛・結婚":"恋愛・結婚について、私の恋愛傾向や出会いの運、これからの流れとご縁を育むヒントを総合的に教えてください。",
+  "仕事・転職・独立":"仕事・転職・独立について、私の強みや向いている働き方、今後の仕事運と転機を生かすヒントを総合的に教えてください。",
+  "金運・お金":"金運・お金について、私のお金との付き合い方の傾向や今後の金運、日々の暮らしで意識したいことを総合的に教えてください。",
+  "人生・人間関係":"人生・人間関係について、私の持ち味や今後の運勢、人との関わり方と自分らしく過ごすヒントを総合的に教えてください。"
+};
+const question=document.getElementById("question").value.trim() || generalQuestions[category];
 const response=await fetch(API,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({
 name:document.getElementById("name").value,
 birthday: document.getElementById("birthday").value,
-question:document.getElementById("question").value,
-category:document.getElementById("category").value,
+question,
+category,
 plan:"free" 
 })
 });
 if(!response.ok)throw Error("HTTP "+response.status);
 const data=await response.json();
-const category = document.getElementById("category").value;
 const premiumMessages = {
   "恋愛・結婚": [
     "✦ 本格恋愛・相性鑑定 ✦",
@@ -376,6 +385,7 @@ if(item && !q.value && !c.value){c.selectedIndex=item[0];q.value=item[1];documen
 })();
 </script></body>
 </html>
+
 
 
 
