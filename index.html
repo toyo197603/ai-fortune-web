@@ -253,25 +253,21 @@ btn.disabled=false;
 #birthWheelPanel{background:#211a36;color:white;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 16px 35px;box-sizing:border-box}
 #birthWheelPanel h3{text-align:center;color:#eac783;margin:0 0 18px}
 .birthWheelCols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
-.birthWheelCol{height:220px;overflow-y:auto;scroll-snap-type:y proximity;scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-width:none}
+.birthWheelCol{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:auto;overscroll-behavior:contain;scrollbar-width:none}
 .birthWheelCol::-webkit-scrollbar{display:none}
 .birthWheelItem{height:44px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:19px;color:#c5bdd4}
 .birthWheelItem.selected{color:#eac783;font-weight:bold;font-size:23px}
 #birthWheelDone{width:100%;background:#d9ab60;color:#211a36;border:0;border-radius:12px;padding:15px;font-size:19px;font-weight:bold;margin-top:18px}
+#birthWheelPanel{max-height:95dvh;overflow:auto} .birthWheelItem{box-sizing:border-box;padding:0;margin:0} .birthWheelCol{position:relative;padding:0}
 </style>
 <script>
 (function(){
-const input=document.getElementById("birthday");
-if(!input)return;
-input.type="text";
-input.readOnly=true;
-input.placeholder="タップして生年月日を選択";
-input.style.cursor="pointer";
+let input;
 const overlay=document.createElement("div");
 overlay.id="birthWheelOverlay";
 overlay.innerHTML='<div id="birthWheelPanel"><h3>生年月日を選択</h3><div class="birthWheelCols"><div class="birthWheelCol" id="bwYear"></div><div class="birthWheelCol" id="bwMonth"></div><div class="birthWheelCol" id="bwDay"></div></div><button type="button" id="birthWheelDone">決定</button></div>';
 document.body.appendChild(overlay);
-const now=new Date();
+
 let selected=[1985,1,1];
 const cols=["bwYear","bwMonth","bwDay"].map(id=>document.getElementById(id));
 function daysInMonth(y,m){return new Date(y,m,0).getDate()}
@@ -285,6 +281,8 @@ const d=document.createElement("div");
 d.className="birthWheelItem";
 d.dataset.value=v;
 d.textContent=v+["年","月","日"][index];
+d.style.cursor="pointer";
+d.onclick=()=>{selected[index]=v;scrollToValue(index);if(index<2)renderDays()};
 col.appendChild(d);
 });
 col.appendChild(spacer());
@@ -298,46 +296,64 @@ scrollToValue(2);
 function scrollToValue(i){
 const col=cols[i];
 const item=Array.from(col.querySelectorAll(".birthWheelItem")).find(el=>Number(el.dataset.value)===selected[i]);
-if(item)col.scrollTop=item.offsetTop-col.firstElementChild.offsetTop-88;
+if(item)col.scrollTop=(selected[i]-Number(col.children[1].dataset.value))*44;
 highlight(i);
 }
 function highlight(i){
 cols[i].querySelectorAll(".birthWheelItem").forEach(el=>el.classList.toggle("selected",Number(el.dataset.value)===selected[i]));
 }
-renderCol(0,Array.from({length:now.getFullYear()-1899},(_,i)=>1900+i));
 renderCol(1,Array.from({length:12},(_,i)=>i+1));
 renderDays();
 cols.forEach((col,i)=>{
-let timer;
+
 col.addEventListener("scroll",()=>{
-clearTimeout(timer);
-timer=setTimeout(()=>{
-const items=Array.from(col.querySelectorAll(".birthWheelItem"));
-const center=col.scrollTop+col.clientHeight/2;
-let nearest=items[0],dist=Infinity;
-items.forEach(el=>{
-const d=Math.abs(el.offsetTop-col.offsetTop+el.offsetHeight/2-center);
-if(d<dist){dist=d;nearest=el}
-});
-if(!nearest)return;
+
+if(overlay.style.display!=="flex")return;
+const nearest=col.children[1+Math.round(col.scrollTop/44)];
+if(!nearest||!nearest.dataset.value)return;
 if(selected[i]!==Number(nearest.dataset.value)){selected[i]=Number(nearest.dataset.value);try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){const a=new AudioCtx();const o=a.createOscillator();const g=a.createGain();o.type="sine";o.frequency.value=850;g.gain.setValueAtTime(0.035,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.025);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+0.025);o.onended=()=>a.close()}}catch(e){}}
 highlight(i);
 if(i<2)renderDays();
-},90);
+
 });
 });
-input.addEventListener("click",()=>{
-const m=input.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+document.querySelectorAll('#birthday,#birth,#partnerBirth').forEach(field=>{
+const lo=Number(field.min?.slice(0,4))||1900,hi=Number(field.max?.slice(0,4))||new Date().getFullYear();
+field.type="text";field.inputMode="numeric";field.placeholder="例 19760314（西暦8桁）";
+field.style.fontSize="16px";
+const btn=document.createElement("button"),err=document.createElement("small");
+btn.type="button";btn.textContent="年月日を選ぶ";
+btn.style.cssText="width:100%;margin:6px 0 10px;padding:10px;background:#241d38;color:#f5d998;border:1px solid #ad9059;border-radius:10px;font-size:16px;min-height:44px";
+err.style.cssText="display:block;color:#ffbdbd";err.setAttribute("aria-live","polite");
+field.after(err,btn);
+function format(){
+const raw=field.value.normalize("NFKC").trim(),n=raw.replace(/[-.\/\s年月日]/g,"");
+const y=+n.slice(0,4),m=+n.slice(4,6),d=+n.slice(6);
+const ok=/^\d{8}$/.test(n)&&y>=lo&&y<=hi&&m>=1&&m<=12&&d>0&&d<=daysInMonth(y,m);
+if(ok)field.value=n.slice(0,4)+"-"+n.slice(4,6)+"-"+n.slice(6);
+else if(/^\d{0,7}$/.test(n))field.value=n;
+const msg=field.value&&!ok?"正しい生年月日を西暦8桁で入力してください（"+lo+"〜"+hi+"年）":"";
+field.setCustomValidity(msg);err.textContent=field===document.activeElement&&n.length<8?"":msg;
+}
+field.addEventListener("input",e=>{if(!e.isComposing)format()});
+field.addEventListener("blur",format);
+field.addEventListener("focus",()=>{if(field.value)field.select()});
+btn.onclick=()=>{
+input=field;selected=[1985,1,1];
+renderCol(0,Array.from({length:hi-lo+1},(_,i)=>lo+i));
+const m=input.validity.valid&&input.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 if(m)selected=m.slice(1).map(Number);
 overlay.style.display="flex";
 renderDays();
-requestAnimationFrame(()=>cols.forEach((_,i)=>scrollToValue(i)));
+cols.forEach((_,i)=>scrollToValue(i));
+};
 });
 overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.style.display="none"});
 document.getElementById("birthWheelDone").addEventListener("click",()=>{
 const pad=n=>String(n).padStart(2,"0");
 const iso=selected[0]+"-"+pad(selected[1])+"-"+pad(selected[2]);
 input.value=iso;
+input.dispatchEvent(new Event("input",{bubbles:true}));
 input.dispatchEvent(new Event("change",{bubbles:true}));
 overlay.style.display="none";
 });
@@ -360,6 +376,7 @@ if(item && !q.value && !c.value){c.selectedIndex=item[0];q.value=item[1];documen
 })();
 </script></body>
 </html>
+
 
 
 

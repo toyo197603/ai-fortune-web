@@ -1135,7 +1135,7 @@ $('restoreReading').addEventListener('click',()=>{if(busy)return;try{purchaseSes
 $('copyRecovery').addEventListener('click',async()=>{const url=recoveryURL();if(!url)return;try{await navigator.clipboard.writeText(url);$('status').textContent='再表示リンクをコピーしました。メモなどに保存してください。';}catch{$('recoveryLink').value=url;$('recoveryLink').focus();$('recoveryLink').select();$('status').textContent='上の再表示リンク欄を長押ししてコピーしてください。';}});
 renderHistory();
 $('save').addEventListener('click',()=>{const blob=new Blob(['天命の導き｜特別鑑定\n\n'+fortuneText+(recoveryURL()?'\n\n【購入済み鑑定の再表示リンク】\n'+recoveryURL():'')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tenmei-fortune.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-$('newReading').addEventListener('click',()=>{store('tenmeiSession',null);store('tenmeiDraft',null);purchaseSession=null;requestId=null;lastPayload=null;card=null;fortuneText='';$('tarotResult').textContent='';$('result').hidden=true;$('inputPanel').hidden=false;$('question').value='';$('compatEnabled').checked=false;$('partnerName').value='';$('partnerBirth').value='';$('partnerTime').value='';syncPartner();$('status').textContent='';$('error').textContent='';});
+$('newReading').addEventListener('click',()=>{store('tenmeiSession',null);store('tenmeiDraft',null);purchaseSession=null;requestId=null;lastPayload=null;card=null;fortuneText='';$('tarotResult').textContent='';$('result').hidden=true;$('inputPanel').hidden=false;$('question').value='';$('compatEnabled').checked=false;$('partnerName').value='';$('partnerBirth').value='';$('partnerBirth').dispatchEvent(new Event('input'));$('partnerTime').value='';syncPartner();$('status').textContent='';$('error').textContent='';});
 const params=new URLSearchParams(location.search);
 $('previewPanel').hidden=params.get('preview')!=='1';
 try{const draft=JSON.parse(load('tenmeiDraft'));if(draft?.data){const data=validateInput(draft.data);$('yourName').value=data.name||'';$('compatEnabled').checked=!!data.partner;syncPartner();if(data.partner){$('partnerName').value=data.partner.name;$('partnerBirth').value=data.partner.birthday;$('partnerTime').value=data.partner.birthtime;$('partnerRelation').value=data.partner.relationship;}
@@ -1160,6 +1160,117 @@ if(purchaseSession)receive();else if(params.has('cancelled'))$('status').textCon
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop()} });
  window.addEventListener('pagehide',stop);audio.addEventListener('error',()=>{started=false;button.textContent='♪ 再試行';button.setAttribute('aria-label','BGMを再試行する')});paint();
 })();
+</script><style>
+#birthWheelOverlay{position:fixed;inset:0;background:#0009;z-index:9999;display:none;align-items:flex-end;justify-content:center}
+#birthWheelPanel{background:#211a36;color:white;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 16px 35px;box-sizing:border-box}
+#birthWheelPanel h3{text-align:center;color:#eac783;margin:0 0 18px}
+.birthWheelCols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.birthWheelCol{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:auto;overscroll-behavior:contain;scrollbar-width:none}
+.birthWheelCol::-webkit-scrollbar{display:none}
+.birthWheelItem{height:44px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:19px;color:#c5bdd4}
+.birthWheelItem.selected{color:#eac783;font-weight:bold;font-size:23px}
+#birthWheelDone{width:100%;background:#d9ab60;color:#211a36;border:0;border-radius:12px;padding:15px;font-size:19px;font-weight:bold;margin-top:18px}
+#birthWheelPanel{max-height:95dvh;overflow:auto} .birthWheelItem{box-sizing:border-box;padding:0;margin:0} .birthWheelCol{position:relative;padding:0}
+</style>
+<script>
+(function(){
+let input;
+const overlay=document.createElement("div");
+overlay.id="birthWheelOverlay";
+overlay.innerHTML='<div id="birthWheelPanel"><h3>生年月日を選択</h3><div class="birthWheelCols"><div class="birthWheelCol" id="bwYear"></div><div class="birthWheelCol" id="bwMonth"></div><div class="birthWheelCol" id="bwDay"></div></div><button type="button" id="birthWheelDone">決定</button></div>';
+document.body.appendChild(overlay);
+
+let selected=[1985,1,1];
+const cols=["bwYear","bwMonth","bwDay"].map(id=>document.getElementById(id));
+function daysInMonth(y,m){return new Date(y,m,0).getDate()}
+function renderCol(index,values){
+const col=cols[index];
+col.innerHTML="";
+const spacer=()=>{const d=document.createElement("div");d.style.height="88px";return d};
+col.appendChild(spacer());
+values.forEach(v=>{
+const d=document.createElement("div");
+d.className="birthWheelItem";
+d.dataset.value=v;
+d.textContent=v+["年","月","日"][index];
+d.style.cursor="pointer";
+d.onclick=()=>{selected[index]=v;scrollToValue(index);if(index<2)renderDays()};
+col.appendChild(d);
+});
+col.appendChild(spacer());
+}
+function renderDays(){
+const max=daysInMonth(selected[0],selected[1]);
+selected[2]=Math.min(selected[2],max);
+renderCol(2,Array.from({length:max},(_,i)=>i+1));
+scrollToValue(2);
+}
+function scrollToValue(i){
+const col=cols[i];
+const item=Array.from(col.querySelectorAll(".birthWheelItem")).find(el=>Number(el.dataset.value)===selected[i]);
+if(item)col.scrollTop=(selected[i]-Number(col.children[1].dataset.value))*44;
+highlight(i);
+}
+function highlight(i){
+cols[i].querySelectorAll(".birthWheelItem").forEach(el=>el.classList.toggle("selected",Number(el.dataset.value)===selected[i]));
+}
+renderCol(1,Array.from({length:12},(_,i)=>i+1));
+renderDays();
+cols.forEach((col,i)=>{
+
+col.addEventListener("scroll",()=>{
+
+if(overlay.style.display!=="flex")return;
+const nearest=col.children[1+Math.round(col.scrollTop/44)];
+if(!nearest||!nearest.dataset.value)return;
+if(selected[i]!==Number(nearest.dataset.value)){selected[i]=Number(nearest.dataset.value);try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){const a=new AudioCtx();const o=a.createOscillator();const g=a.createGain();o.type="sine";o.frequency.value=850;g.gain.setValueAtTime(0.035,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.025);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+0.025);o.onended=()=>a.close()}}catch(e){}}
+highlight(i);
+if(i<2)renderDays();
+
+});
+});
+document.querySelectorAll('#birthday,#birth,#partnerBirth').forEach(field=>{
+const lo=Number(field.min?.slice(0,4))||1900,hi=Number(field.max?.slice(0,4))||new Date().getFullYear();
+field.type="text";field.inputMode="numeric";field.placeholder="例 19760314（西暦8桁）";
+field.style.fontSize="16px";
+const btn=document.createElement("button"),err=document.createElement("small");
+btn.type="button";btn.textContent="年月日を選ぶ";
+btn.style.cssText="width:100%;margin:6px 0 10px;padding:10px;background:#241d38;color:#f5d998;border:1px solid #ad9059;border-radius:10px;font-size:16px;min-height:44px";
+err.style.cssText="display:block;color:#ffbdbd";err.setAttribute("aria-live","polite");
+field.after(err,btn);
+function format(){
+const raw=field.value.normalize("NFKC").trim(),n=raw.replace(/[-.\/\s年月日]/g,"");
+const y=+n.slice(0,4),m=+n.slice(4,6),d=+n.slice(6);
+const ok=/^\d{8}$/.test(n)&&y>=lo&&y<=hi&&m>=1&&m<=12&&d>0&&d<=daysInMonth(y,m);
+if(ok)field.value=n.slice(0,4)+"-"+n.slice(4,6)+"-"+n.slice(6);
+else if(/^\d{0,7}$/.test(n))field.value=n;
+const msg=field.value&&!ok?"正しい生年月日を西暦8桁で入力してください（"+lo+"〜"+hi+"年）":"";
+field.setCustomValidity(msg);err.textContent=field===document.activeElement&&n.length<8?"":msg;
+}
+field.addEventListener("input",e=>{if(!e.isComposing)format()});
+field.addEventListener("blur",format);
+field.addEventListener("focus",()=>{if(field.value)field.select()});
+btn.onclick=()=>{
+input=field;selected=[1985,1,1];
+renderCol(0,Array.from({length:hi-lo+1},(_,i)=>lo+i));
+const m=input.validity.valid&&input.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+if(m)selected=m.slice(1).map(Number);
+overlay.style.display="flex";
+renderDays();
+cols.forEach((_,i)=>scrollToValue(i));
+};
+});
+overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.style.display="none"});
+document.getElementById("birthWheelDone").addEventListener("click",()=>{
+const pad=n=>String(n).padStart(2,"0");
+const iso=selected[0]+"-"+pad(selected[1])+"-"+pad(selected[2]);
+input.value=iso;
+input.dispatchEvent(new Event("input",{bubbles:true}));
+input.dispatchEvent(new Event("change",{bubbles:true}));
+overlay.style.display="none";
+});
+})();
 </script></body></html>
+
 
 
