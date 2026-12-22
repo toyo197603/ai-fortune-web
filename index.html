@@ -172,13 +172,11 @@ body {
 <div id="premium" style="display:none;margin-top:30px;padding:25px 18px;border:1px solid #eac783;border-radius:18px;background:#211b35;text-align:center;">
   <h2 style="color:#eac783;font-size:clamp(12px,4.6vw,24px);font-weight:800;text-align:center;white-space:nowrap;letter-spacing:-0.5px;margin:0 0 28px;text-shadow:0 0 15px #a77c4670;">さらに深く知りたいあなたへ</h2>
   <h2 id="premiumTitle" style="color:#eac783;">✦ 本格運命鑑定 ✦</h2>
-  <p id="premiumLead" style="color:white;text-align:left!important;display:block;width:100%;">
-  <p style="color:#ddd;line-height:1.8;text-align:left;">
-    七つの占術を照らし合わせ、相談内容に沿った総合鑑定と、
-    今日からできる具体的な行動のヒントをお届けします。
-  </p>
+  <p id="premiumLead" style="color:white;text-align:left;line-height:1.85"></p>
+  <p style="color:#eee;line-height:1.85;text-align:left">特別鑑定では、数秘術やタロットなど7つの占術を照らし合わせ、迷ったときの選択肢と、それぞれの一歩を具体的にお伝えします。</p>
+  <p style="color:#ffe3a7;line-height:1.8;font-weight:600;text-align:left">あなたに合った解決策を、一緒に考えていきましょう。</p>
   <h2 style="color:#eac783;">980円（税込）</h2>
-  <button type="button" id="openPremium">特別鑑定へ進む</button>
+  <button type="button" id="openPremium">特別鑑定の内容を見る</button>
   <p style="font-size:12px;color:#ccc;">買い切り・月額料金なし</p>
 </div>
 
@@ -191,16 +189,12 @@ e.preventDefault();
 const btn=document.getElementById("submit");
 const result=document.getElementById("result");
 btn.disabled=true;
+document.getElementById("premium").style.display="none";
 result.textContent="鑑定中です...";
 try{
 const category = document.getElementById("category").value;
-const generalQuestions = {
-  "恋愛・結婚":"恋愛・結婚について、私の恋愛傾向や出会いの運、これからの流れとご縁を育むヒントを総合的に教えてください。",
-  "仕事・転職・独立":"仕事・転職・独立について、私の強みや向いている働き方、今後の仕事運と転機を生かすヒントを総合的に教えてください。",
-  "金運・お金":"金運・お金について、私のお金との付き合い方の傾向や今後の金運、日々の暮らしで意識したいことを総合的に教えてください。",
-  "人生・人間関係":"人生・人間関係について、私の持ち味や今後の運勢、人との関わり方と自分らしく過ごすヒントを総合的に教えてください。"
-};
-const question=document.getElementById("question").value.trim() || generalQuestions[category];
+const typed=document.getElementById("question").value.trim();
+const question=typed || "テーマ別総合鑑定";
 const response=await fetch(API,{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -208,6 +202,7 @@ body:JSON.stringify({
 name:document.getElementById("name").value,
 birthday: document.getElementById("birthday").value,
 question,
+questionMode:typed?"personal":"general",
 category,
 plan:"free" 
 })
@@ -215,22 +210,10 @@ plan:"free"
 if(!response.ok)throw Error("HTTP "+response.status);
 const data=await response.json();
 const premiumMessages = {
-  "恋愛・結婚": [
-    "✦ 本格恋愛・相性鑑定 ✦",
-    "あの人との相性、二人の関係性、これからの恋愛運をさらに深く読み解きます。"
-  ],
-  "仕事・転職・独立": [
-    "✦ 本格仕事運鑑定 ✦",
-    "あなたの才能や適職、転職・独立の可能性、今後の仕事運を詳しく読み解きます。"
-  ],
-  "金運・お金": [
-    "✦ 本格金運鑑定 ✦",
-    "あなたの金運の傾向、お金との向き合い方、豊かさにつながる行動のヒントを詳しく読み解きます。"
-  ],
-  "人生・人間関係": [
-    "✦ 本格人生鑑定 ✦",
-    "人生の転機、人間関係、自分らしい生き方と今後の運勢を詳しく読み解きます。"
-  ]
+  "恋愛・結婚":["✦ 恋愛・相性の特別鑑定 ✦","気持ちを伝えるか、もう少し待つか。あなたらしい距離の縮め方を探ります。お相手との相性も選べます。"],
+  "仕事・転職・独立":["✦ 仕事の特別鑑定 ✦","今の場所で役割を変える道と、新しい環境に踏み出す道。あなたの強みを生かす条件を整理します。"],
+  "金運・お金":["✦ 金運の特別鑑定 ✦","堅実さを生かしたい場面と、新しい機会を試したい場面。お金と時間をどこに使うか、自分に合う判断の目安を探ります。"],
+  "人生・人間関係":["✦ 人生・人間関係の特別鑑定 ✦","人の期待に応えたい気持ちと、自分の時間を守りたい気持ち。どちらも大切にできる関わり方を探ります。"]
 };
 const premiumMessage = premiumMessages[category];
 if (premiumMessage) {
@@ -386,6 +369,7 @@ if(item && !q.value && !c.value){c.selectedIndex=item[0];q.value=item[1];documen
 })();
 </script></body>
 </html>
+
 
 
 
