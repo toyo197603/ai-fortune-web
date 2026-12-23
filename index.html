@@ -195,13 +195,22 @@ body {
 
 <nav aria-label="占いガイド" style="margin:32px auto;text-align:center"><h2 style="color:#f5d998;font-size:19px">テーマから占いを選ぶ</h2><a style="color:#f5d998;display:inline-block;padding:9px" href="free.html">無料占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="birthday.html">生年月日占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="love.html">恋愛占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="money.html">金運占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="compatibility.html">相性占い</a><a style="color:#f5d998;display:inline-block;padding:9px" href="fortune-2027.html">2027年の運勢</a></nav></main>
 <script>
-document.getElementById("openPremium").addEventListener("click",()=>{location.assign(new URL("./premium.html",location.href).href);});
+// GA4: send only fixed event names; never form values.
+function trackReadingEvent(name){
+  try{if(typeof window.gtag==="function")window.gtag("event",name);}catch{}
+}
+document.getElementById("openPremium").addEventListener("click",()=>{
+  trackReadingEvent("premium_click");
+  location.assign(new URL("./premium.html",location.href).href);
+});
 const API="https://ai-fortune-api.karen-nayuta-kanata.workers.dev/fortune";
 document.getElementById("form").addEventListener("submit",async e=>{
 e.preventDefault();
 const btn=document.getElementById("submit");
 const result=document.getElementById("result");
+if(btn.disabled)return;
 btn.disabled=true;
+trackReadingEvent("free_reading_start");
 document.getElementById("premium").style.display="none";
 result.textContent="鑑定中です...";
 try{
@@ -247,6 +256,7 @@ spacedFortune.split(/(\*\*[\s\S]+?\*\*)/g).forEach(part => {
 });
 
 document.getElementById("premium").style.display = data.fortune ? "block" : "none";
+if(typeof data.fortune==="string" && data.fortune.trim())trackReadingEvent("free_reading_complete");
 }catch(err){
 result.textContent="通信エラーが発生しました。APIの設定を確認してください。";
 }finally{

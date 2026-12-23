@@ -1053,6 +1053,60 @@ function load(key){
   }
   return null;
 }
+// GA4: do not load the tag until secret return/recovery URLs have been cleaned.
+const analyticsKey='tenmeiAnalyticsPending_v1';
+const analyticsItem={item_id:'premium_reading',item_name:'Premium reading',price:980,quantity:1};
+let analyticsEnabled=false;
+function enableReadingAnalytics(ignoreReferrer){
+  try{
+    window.dataLayer=window.dataLayer||[];
+    window.gtag=function(){window.dataLayer.push(arguments);};
+    const safeLocation=location.origin+location.pathname;
+    window.gtag('set',{page_location:safeLocation,page_referrer:''});
+    window.gtag('js',new Date());
+    window.gtag('config','G-QV3R1RKR14',{
+      allow_google_signals:false,allow_ad_personalization_signals:false,
+      page_location:safeLocation,page_referrer:'',ignore_referrer:ignoreReferrer
+    });
+    const script=document.createElement('script');
+    script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id=G-QV3R1RKR14';
+    document.head.append(script);analyticsEnabled=true;
+  }catch{}
+}
+function readingEvent(event,details={}){
+  try{if(!analyticsEnabled)return false;window.gtag('event',event,details);return true;}catch{return false;}
+}
+function pendingAnalytics(){
+  try{return JSON.parse(load(analyticsKey)||'null');}catch{return null;}
+}
+function markCheckout(id){
+  try{
+    if(!analyticsEnabled)return;
+    store(analyticsKey,JSON.stringify({id,created:Date.now(),returned:false}));
+    readingEvent('begin_checkout',{currency:'JPY',value:980,items:[analyticsItem]});
+  }catch{}
+}
+function markCheckoutReturn(id){
+  try{
+    const pending=pendingAnalytics();
+    if(!pending||Date.now()-pending.created>7*86400000)return;
+    if(pending.id===id||(pending.id===null&&/^cs_live_/.test(id))){
+      store(analyticsKey,JSON.stringify({...pending,id,returned:true}));
+    }
+  }catch{}
+}
+async function trackVerifiedPurchase(id){
+  try{
+    const pending=pendingAnalytics();
+    if(!analyticsEnabled||!pending?.returned||pending.id!==id||Date.now()-pending.created>7*86400000)return;
+    // A non-reversible identifier is used for GA deduplication, not the reading-access token.
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tenmei-ga4-purchase-v1:'+id));
+    const transaction_id=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    if(readingEvent('purchase',{transaction_id,currency:'JPY',value:980,items:[analyticsItem]})){
+      if(pendingAnalytics()?.id===id)store(analyticsKey,null);
+    }
+  }catch{}
+}
 function validSession(value){return typeof value==='string'&&(/^(?:cs_(?:test_|live_)?[A-Za-z0-9]{8,240}|tc_[a-f0-9]{64})$/.test(value));}
 function historyItems(){
   try{const rows=JSON.parse(load('tenmeiHistory')||'[]');return Array.isArray(rows)?rows.filter(x=>x&&validSession(x.id)).slice(0,50):[];}catch{return [];}
@@ -1112,7 +1166,7 @@ async function requireCompatibility(data){
 }
 function show(data){
   if(typeof data.fortune!=='string'||!Array.isArray(data.readings)||data.readings.length!==7)throw Error('鑑定結果を取得できませんでした');
-  if(!data.preview&&purchaseSession)rememberSession(purchaseSession);
+  if(!data.preview&&purchaseSession){rememberSession(purchaseSession);void trackVerifiedPurchase(purchaseSession);}
   $('copyRecovery').hidden=!!data.preview;
   $('readingTitle').textContent=data.readings.some(row=>row.partner)?'ふたりの相性鑑定':'あなたへの総合鑑定';
   fortuneText=readingLayout(data.fortune);$('fortune').textContent=fortuneText;$('cards').replaceChildren();
@@ -1148,10 +1202,10 @@ $('form').addEventListener('submit',async e=>{
       if(returnURL.origin!==location.origin||returnURL.pathname!==location.pathname||!/^tc_[a-f0-9]{64}$/.test(returnURL.searchParams.get('session_id')||''))throw Error('鑑定の戻り先を確認できませんでした');
       const form=document.createElement('form');form.method='POST';form.action=checkout.href;
       for(const key of ['clientip','money','sendid','option','non_duplication_id','redirect_url']){const field=document.createElement('input');field.type='hidden';field.name=key;field.value=fields[key];form.append(field);}
-      document.body.append(form);form.submit();return;
+      document.body.append(form);markCheckout(returnURL.searchParams.get('session_id'));form.submit();return;
     }
     if(checkout.protocol!=='https:'||checkout.hostname!=='checkout.stripe.com')throw Error('決済先を確認できませんでした');
-    location.assign(checkout.href);
+    markCheckout(null);location.assign(checkout.href);
   }catch(e){if(e.status===409){requestId=null;lastPayload=null;store('tenmeiDraft',null);}$('error').textContent=e.message;$('status').textContent='';setBusy(false);}
 });
 $('preview').addEventListener('click',async()=>{
@@ -1171,6 +1225,13 @@ const hashParams=new URLSearchParams(location.hash.slice(1));
 const returned=hashParams.get('reading')||params.get('session_id');
 if(validSession(returned)){purchaseSession=returned;store('tenmeiSession',returned);const clean=new URL(location.href);clean.searchParams.delete('session_id');if(hashParams.has('reading'))clean.hash='';history.replaceState(null,'',clean);}
 else {const saved=load('tenmeiSession');purchaseSession=validSession(saved)?saved:null;if(purchaseSession)store('tenmeiSession',purchaseSession);}
+// Preview and private saved-reading links are not tracked. On checkout return,
+ // begin GA only once the URL no longer contains the secret session identifier.
+if(!params.has('preview')&&!hashParams.has('reading')&&(!params.has('session_id')||validSession(params.get('session_id')))){
+  enableReadingAnalytics(params.has('session_id')||params.has('cancelled'));
+  if(params.has('session_id'))markCheckoutReturn(params.get('session_id'));
+  else if(!purchaseSession&&!params.has('cancelled'))readingEvent('premium_view');
+}
 if(purchaseSession)receive();else if(params.has('cancelled'))$('status').textContent='お支払いはキャンセルされました。入力内容を確認して続けられます。';
 </script><script>(()=>{
  const button=document.getElementById('bgmToggle'),audio=document.getElementById('celestialBgm');
