@@ -596,7 +596,7 @@ function tenmeiCalculateFourPillars(birthdate, birthtime) {
   };
 }
 // ========================================
-// 天命の導き：四柱推命テスト機能
+// 天明の導き：四柱推命テスト機能
 // ========================================
 
 function tenmeiRunTest() {

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>天命の導き｜特別鑑定</title>
+<meta name="referrer" content="no-referrer"><title>天明の導き｜特別鑑定</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#34305c,#10132b 48%,#080b1a);color:#f5e9cf;font-family:-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;line-height:1.85;min-height:100vh}
@@ -114,7 +114,7 @@ label[for="draw"]{font-size:20px;font-weight:700}
 #draw:focus-visible{outline:3px solid #fff2c9;outline-offset:4px}
 #draw:disabled{opacity:.6;cursor:not-allowed}
 </style></head><body><button type="button" id="bgmToggle" class="bgm-toggle" aria-pressed="true" aria-label="BGMを停止する">♪ ON · 待機</button><audio data-composition="Hikari no Minamo / original cathedral organ arrangement / 2026-11-01" id="celestialBgm" loop preload="none" aria-hidden="true" src="./tenmei-bgm.mp3"></audio><main class="wrap">
-<header class="top"><div class="eyebrow">PREMIUM READING</div><h1>天命の導き</h1><p class="lead">七つの占術を照らし合わせ、あなたのための総合鑑定を</p><p class="hero-caption">七つの叡智が、運命を照らす</p></header>
+<header class="top"><div class="eyebrow">PREMIUM READING</div><h1>天明の導き</h1><p class="lead">七つの占術を照らし合わせ、あなたのための総合鑑定を</p><p class="hero-caption">七つの叡智が、運命を照らす</p></header>
 <div style="text-align:right;margin:12px 0"><a href="#recoveryPanel" style="color:#f5d998">購入済みの鑑定を開く ↓</a></div>
 <section class="panel" id="inputPanel"><h2>あなたのことを教えてください</h2>
 <form id="form">
@@ -144,7 +144,7 @@ label[for="draw"]{font-size:20px;font-weight:700}
 <div class="actions"><button type="button" class="secondary" id="copyRecovery">再表示リンクをコピー</button><button type="button" class="secondary" id="save">鑑定文を保存する</button><button type="button" class="secondary" id="newReading">別の相談を鑑定する</button></div>
 <p class="note">購入履歴はこのブラウザに保存されます。ブラウザのデータ削除に備えて、鑑定文と再表示リンクを保存してください。リンクを知る人は鑑定を閲覧できるため、大切に保管してください。</p></section><section class="panel" id="recoveryPanel"><h2>購入済みの鑑定</h2><p class="note">このブラウザで購入した鑑定を再表示できます。別の端末では、保存した再表示リンクを使用してください。</p><div id="purchaseHistory" class="actions"></div><label for="recoveryLink">保存した再表示リンク</label><input id="recoveryLink" type="text" autocomplete="off" placeholder="再表示リンクを貼り付け"><button type="button" class="secondary" id="restoreReading">購入済み鑑定を開く</button></section>
 <footer class="footer" style="line-height:2.5;padding:24px 8px">
-  <div>天命の導き · 特別鑑定</div>
+  <div>天明の導き · 特別鑑定</div>
   <nav aria-label="法的情報とお問い合わせ" style="margin-top:12px">
     <a href="tokusho.html" style="color:#e9c987">特定商取引法に基づく表記</a>
     <span aria-hidden="true"> ｜ </span>
@@ -154,7 +154,7 @@ label[for="draw"]{font-size:20px;font-weight:700}
   </nav>
 </footer>
 </main><script type="module">
-/* 天命の導き｜有料鑑定エンジン */
+/* 天明の導き｜有料鑑定エンジン */
 
 // 数秘術：ライフパスナンバー
 function calculateLifePath(birthdate) {
@@ -1079,7 +1079,7 @@ function recoveryURL(){
 }
 function sessionFromLink(value){
   const url=new URL(value);
-  if(url.origin!==location.origin||url.pathname!==location.pathname)throw Error('天命の導きの再表示リンクを貼り付けてください');
+  if(url.origin!==location.origin||url.pathname!==location.pathname)throw Error('天明の導きの再表示リンクを貼り付けてください');
   const id=new URLSearchParams(url.hash.slice(1)).get('reading')||url.searchParams.get('session_id');
   if(!validSession(id))throw Error('再表示リンクを確認してください');return id;
 }
@@ -1161,7 +1161,7 @@ $('retry').addEventListener('click',receive);
 $('restoreReading').addEventListener('click',()=>{if(busy)return;try{purchaseSession=sessionFromLink($('recoveryLink').value.trim());store('tenmeiSession',purchaseSession);$('recoveryLink').value='';receive();}catch(e){$('error').textContent=e.message;}});
 $('copyRecovery').addEventListener('click',async()=>{const url=recoveryURL();if(!url)return;try{await navigator.clipboard.writeText(url);$('status').textContent='再表示リンクをコピーしました。メモなどに保存してください。';}catch{$('recoveryLink').value=url;$('recoveryLink').focus();$('recoveryLink').select();$('status').textContent='上の再表示リンク欄を長押ししてコピーしてください。';}});
 renderHistory();
-$('save').addEventListener('click',()=>{const blob=new Blob(['天命の導き｜特別鑑定\n\n'+fortuneText+(recoveryURL()?'\n\n【購入済み鑑定の再表示リンク】\n'+recoveryURL():'')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tenmei-fortune.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('save').addEventListener('click',()=>{const blob=new Blob(['天明の導き｜特別鑑定\n\n'+fortuneText+(recoveryURL()?'\n\n【購入済み鑑定の再表示リンク】\n'+recoveryURL():'')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tenmei-fortune.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 $('newReading').addEventListener('click',()=>{store('tenmeiSession',null);store('tenmeiDraft',null);purchaseSession=null;requestId=null;lastPayload=null;card=null;fortuneText='';$('tarotResult').textContent='';$('result').hidden=true;$('inputPanel').hidden=false;$('question').value='';$('compatEnabled').checked=false;$('partnerName').value='';$('partnerBirth').value='';$('partnerBirth').dispatchEvent(new Event('input'));$('partnerTime').value='';syncPartner();$('status').textContent='';$('error').textContent='';});
 const params=new URLSearchParams(location.search);
 $('previewPanel').hidden=params.get('preview')!=='1';

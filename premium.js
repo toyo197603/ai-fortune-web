@@ -1,5 +1,5 @@
 
-/* 天命の導き｜有料鑑定エンジン */
+/* 天明の導き｜有料鑑定エンジン */
 
 // 数秘術：ライフパスナンバー
 function calculateLifePath(birthdate) {
